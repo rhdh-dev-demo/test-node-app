@@ -1,0 +1,94 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: test-node-app
+  description: A Node.js application
+  annotations:
+    # TechDocs - Documentation as code
+    backstage.io/techdocs-ref: dir:.
+
+    # GitHub - PRs, Issues, Actions
+    github.com/project-slug: rhdh-dev-demo/test-node-app
+    
+    # ArgoCD - Deployment status
+    argocd/app-selector: rhdh-demo/application=test-node-app
+    
+    # Kubernetes Topology - Pods, logs
+    backstage.io/kubernetes-id: test-node-app
+    
+    # Tekton - Pipeline runs
+    tekton.dev/pipeline: test-node-app-build
+    tekton.dev/cicd: 'true'
+    
+    # Quay - Image security (if using Quay)
+    quay.io/repository-slug: test-node-app-dev/test-node-app
+  labels:
+    app.kubernetes.io/name: test-node-app
+    app.kubernetes.io/part-of: test-node-app-system
+  tags:
+    - nodejs
+    - tekton
+    - argocd
+    - gitops
+  links:
+    - url: https://github.com/rhdh-dev-demo/test-node-app
+      title: Source Code
+      icon: github
+    - url: https://github.com/rhdh-dev-demo/test-node-app-gitops
+      title: GitOps Repository
+      icon: github
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.q7y76-sfa68-yeo.s4le.p3.openshiftapps.com/applications/test-node-app-dev
+      title: ArgoCD - DEV
+      icon: dashboard
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.q7y76-sfa68-yeo.s4le.p3.openshiftapps.com/applications/test-node-app-staging
+      title: ArgoCD - Staging
+      icon: dashboard
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.q7y76-sfa68-yeo.s4le.p3.openshiftapps.com/applications/test-node-app-prod
+      title: ArgoCD - PROD
+      icon: dashboard
+    - url: https://console-openshift-console.apps.rosa.q7y76-sfa68-yeo.s4le.p3.openshiftapps.com/k8s/ns/test-node-app-dev/deployments
+      title: OpenShift Console - DEV
+      icon: web
+    - url: https://console-openshift-console.apps.rosa.q7y76-sfa68-yeo.s4le.p3.openshiftapps.com/k8s/ns/test-node-app-prod/deployments
+      title: OpenShift Console - PROD
+      icon: web
+    - url: https://image-registry.openshift-image-registry.svc:5000/test-node-app-dev/test-node-app
+      title: Container Image
+      icon: docker
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/ui-team
+  system: test-node-app-system
+  providesApis:
+    - test-node-app-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: test-node-app-system
+  description: System for test-node-app application
+  tags:
+    - nodejs
+spec:
+  owner: group:default/ui-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: test-node-app-api
+  description: REST API for test-node-app
+  tags:
+    - rest
+    - openapi
+  links:
+    - url: https://test-node-app-test-node-app-dev.apps.rosa.q7y76-sfa68-yeo.s4le.p3.openshiftapps.com/health
+      title: Health Endpoint (DEV)
+      icon: web
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/ui-team
+  system: test-node-app-system
+  definition:
+    $text: ./api/openapi.yaml
